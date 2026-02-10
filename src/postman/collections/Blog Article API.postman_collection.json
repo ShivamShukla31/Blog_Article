@@ -1,0 +1,188 @@
+{
+	"info": {
+		"_postman_id": "blog-article-api-collection",
+		"name": "Blog Article API",
+		"description": "A RESTful API for managing blog articles. This API provides CRUD operations for articles including creating, reading, updating, and deleting articles.\n\n## Base URL\n`http://localhost:3000`\n\n## Features\n- Create new articles\n- Retrieve all articles with optional title search\n- Update existing articles\n- Delete articles\n\n## Article Schema\n- **title** (required): Article title (max 100 characters)\n- **author** (required): Author name (max 20 characters)\n- **content** (required): Article content\n- **tags**: Array of tags (optional)\n- **isPublished**: Publication status (optional boolean)",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Articles",
+			"description": "Endpoints for managing blog articles",
+			"item": [
+				{
+					"name": "Get All Articles",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/articles",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"articles"
+							],
+							"query": [
+								{
+									"key": "title",
+									"value": "",
+									"description": "Optional: Filter articles by title (case-insensitive regex search)",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Retrieves all articles from the database. Optionally filter by title using a query parameter.\n\n### Query Parameters\n- **title** (optional): Search articles by title using case-insensitive regex matching\n\n### Response\n- **200 OK**: Returns an array of article objects\n- **500 Internal Server Error**: Server error with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Get Articles by Title",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/articles?title=example",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"articles"
+							],
+							"query": [
+								{
+									"key": "title",
+									"value": "example",
+									"description": "Filter articles by title (case-insensitive regex search)"
+								}
+							]
+						},
+						"description": "Retrieves articles filtered by title. Uses case-insensitive regex matching.\n\n### Query Parameters\n- **title** (required for this request): Search term for article titles\n\n### Response\n- **200 OK**: Returns an array of matching article objects\n- **500 Internal Server Error**: Server error with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Create Article",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"My First Article\",\n    \"author\": \"John Doe\",\n    \"content\": \"This is the content of my first article. It can be as long as needed.\",\n    \"tags\": [\"technology\", \"tutorial\"],\n    \"isPublished\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/articles",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"articles"
+							]
+						},
+						"description": "Creates a new article in the database.\n\n### Request Body (JSON)\n- **title** (required, string, max 100 chars): The article title\n- **author** (required, string, max 20 chars): The author's name\n- **content** (required, string): The article content\n- **tags** (optional, array of strings): Tags for categorization\n- **isPublished** (optional, boolean): Publication status\n\n### Response\n- **201 Created**: Returns the created article object with generated `_id`, `createdAt`, and `updatedAt` timestamps\n- **400 Bad Request**: Missing required fields (title, author, or content)\n- **500 Internal Server Error**: Server error with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Update Article",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Updated Article Title\",\n    \"author\": \"Jane Doe\",\n    \"content\": \"This is the updated content of the article.\",\n    \"tags\": [\"updated\", \"modified\"],\n    \"isPublished\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/articles/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"articles",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "",
+									"description": "The MongoDB ObjectId of the article to update"
+								}
+							]
+						},
+						"description": "Updates an existing article by its ID.\n\n### Path Parameters\n- **id** (required): The MongoDB ObjectId of the article to update\n\n### Request Body (JSON)\n- **title** (optional, string, max 100 chars): Updated article title\n- **author** (optional, string, max 20 chars): Updated author name\n- **content** (optional, string): Updated article content\n- **tags** (optional, array of strings): Updated tags\n- **isPublished** (optional, boolean): Updated publication status\n\n### Response\n- **200 OK**: Returns the updated article object\n- **404 Not Found**: Article with the specified ID was not found\n- **500 Internal Server Error**: Server error with error message"
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Article",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/articles/:id",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"articles",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "",
+									"description": "The MongoDB ObjectId of the article to delete"
+								}
+							]
+						},
+						"description": "Deletes an article by its ID.\n\n### Path Parameters\n- **id** (required): The MongoDB ObjectId of the article to delete\n\n### Response\n- **200 OK**: Returns success message `{\"message\": \"Article deleted successfully\"}`\n- **404 Not Found**: Article with the specified ID was not found\n- **500 Internal Server Error**: Server error with error message"
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string",
+			"description": "Base URL for the Blog Article API. Default port is 3000, configurable via PORT environment variable."
+		}
+	]
+}
